@@ -1,0 +1,81 @@
+Solution assignment 1
+
+OV (Overflow) is only defined for signed operations
+
+Part 1:
+A) A848FB
+
+B) Unsigned subtraction
+minuend - subtrahend= minuend + opposite(subtraend)
+
+We use the property var1 + opposite (var1) = 0
+Opposite (F9FF63) = 06009D because
+	F9FF63
+  + 06009D
+   -------
+    000000
+ Now, problem transforms to
+ 	98EA7F
+  + 06009D
+   -------
+    9EEB1C
+
+C) 8CFA8C since 396FE2 is a positive number and 538AAA is also a positive value but when they added we produce 8CFA8C which is a negative number so there must be Overflow set OV = 1
+
+
+D) A 6 8 9 B E
+-  B 8 F D E 3
+---------------
+
+we must calculate 2's complement of( B8FDE3)
+2"s(B 8 F D E 3)= 2's(1011 1000 1111 1101 1110 0011) = 
+0100 0111 0000 0010 0001 1100 + 1 = 0100 0111 0000 0010 0001 1101 = 47021D
+
+	A 6 8 9 B E
+ +  4 7 0 2 1 D
+ --------------
+    E D 8 B D B
+
+A 6 8 9 B E is a negative number -  B 8 F D E 3 is a positive number there is impossible add numbers with different signs causes overflow  OV = 0
+
+Note: OV Overflow indicated if the final answer is correct
+ -------------------------------------
+ Part 2:
+
+ 7.49 = 1.8725* 4 = 1.8725 * (2**2)
+
+ Signed bit = 0
+ Biased Exponent = 2 + 127 = 129 = 10000001b
+ Fraction = 0.8725 = 1101 1111 0101 1100 0010 100
+ 
+
+ 0.8725*2 = 1.745
+ 0.745*2 = 1.49
+ 0.49*2 = 0.98
+ 0.98*2 = 1.96
+ 0.96*2 = 1.92
+ 0.92*2 = 1.84
+ 0.84*2 = 1.68
+ 0.68*2 = 1.36
+ 0.36*2 = 0.72
+ 0.72*2 = 1.44
+ 0.44*2 = 0.88
+ 0.88*2 = 1.76
+ 0.76*2 = 1.52
+ 0.52*2 = 1.04
+ 04*2   = 0.08
+ 0.08*2 = 0.16
+ 0.16*2 = 0.32
+ 0.32*2 = 0.64
+ 0.64*2 = 1.28
+ 0.28*2 = 0.56
+ 0.56*2 = 1.12
+ 0.12*2 = 0.24
+ 0.24*2 = 0.48
+
+ so 7.49 = 0100 0000 1110 1111 1010 1110 0001 0100 = 40EFAE14h
+
+
+
+ 
+

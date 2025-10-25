@@ -1,0 +1,206 @@
+Course: Intro x86 Proc Assmbly Lang
+Name: Ruiqi Wang
+HW-M6
+
+5.8.1
+15. 5
+
+16. D, line 11(ret) pops 20 and attempts to jump to invalid return address 20
+
+17. C, mov eax,30, then pusha saves that value. mov eax,80, then popa restores eax to 30
+
+18. C, The push offset Here pushes the address of label Here. jmp Ex4Sub jumps to Ex4Sub, which does ret — popping and jumping to Here. Here: is reached via ret, sets eax = 30
+
+19. A, In Ex5Sub:pop eax → EAX = return address. pop edx, then EDX = 40. push eax, then Push back the return address. ret, then Pops and jumps to return address, then EDX = 40
+
+20. [10.20.30.40]
+
+5.9
+1.
+.data
+LoopCount BYTE 4h
+y BYTE 0h
+x BYTE 0h
+prompt BYTE "STRING ",0
+
+.code
+; moves the cursor down one line
+nextLine PROC
+	; Sets cursor position
+	mov dh, y												; set the Y coordinates
+	mov dl, x												; set the X coordinates
+	Call Gotoxy												; move the cursor
+	inc y													; increment the row
+
+	ret
+nextLine ENDP
+
+; generate a color combination
+genColor PROC
+	mov ebx, ecx											; Use ECX to have a different background color
+	imul ebx, 16											; multiply by 16 to get complete color byte
+	mov eax, yellow											; move yellow constant into EAX register for use by Set Text Color function	
+	add eax, ebx											; Add background color to it
+	call SetTextColor										; set color
+
+	ret
+genColor ENDP
+
+main PROC 
+	movzx ecx, LoopCount									; set ECX register for number of loop iterations
+	
+	call nextLine											; Set Cursor Position
+	call genColor											; generate a color combination
+COLORLOOP:
+	; write string
+	mov edx, OFFSET prompt									; move EDX register to position of the prompt in memory
+	call WriteString										; call write string function to output string to console
+	
+	call nextLine											; Set Cursor Position
+	call genColor											; generate a color combination
+
+	LOOP COLORLOOP											; Loop
+	
+	call genColor											; generate a color combination
+	Call WaitMsg											; use WaitMsg function to allow user to view console before exiting
+
+	exit
+main ENDP
+end main
+
+2.
+.data
+chars BYTE 'H', 'A', 'C', 'E', 'B', 'D', 'F', 'G'
+links DWORD 0, 4, 5, 6, 2, 3, 7, 0
+result BYTE 8 DUP(0)
+
+.code
+main PROC
+    mov esi, 1              ; start index
+    mov edi, OFFSET result  ; destination buffer
+
+nextChar:
+    movzx ebx, esi          ; EBX = current index
+    mov al, chars[ebx]      ; get character
+    mov [edi], al           ; store in result
+    inc edi                 ; move to next byte in result
+
+    mov esi, links[ebx*4]   ; get next index
+    cmp esi, 0
+    jne nextChar
+
+    ; print result string
+    mov edx, OFFSET result
+    call WriteString
+
+    call Crlf
+    call WaitMsg
+    exit
+main ENDP
+END main
+
+4
+.data
+prompt1 BYTE "Enter first integer: ", 0
+prompt2 BYTE "Enter second integer: ", 0
+sumLabel BYTE "Sum is: ", 0
+
+.code
+main PROC
+    mov ecx, 3
+repeatLoop:
+    call Clrscr
+
+    mov edx, OFFSET prompt1
+    call WriteString
+    call ReadInt
+    mov eax, eax    ; first number already in EAX
+    push eax
+
+    mov edx, OFFSET prompt2
+    call WriteString
+    call ReadInt
+    mov ebx, eax    ; second number
+
+    pop eax         ; first number
+    add eax, ebx
+
+    mov edx, OFFSET sumLabel
+    call WriteString
+    call WriteInt
+    call Crlf
+
+    call WaitMsg
+    loop repeatLoop
+
+    exit
+main ENDP
+END main
+
+5
+.data
+counter DWORD 50
+
+.code
+main PROC
+    call Randomize
+
+    mov ecx, counter
+loopPrint:
+    mov ebx, -300     ; lower bound
+    mov eax, 100      ; upper bound
+    call BetterRandomRange
+
+    call WriteInt
+    call Crlf
+
+    loop loopPrint
+
+    call WaitMsg
+    exit
+main ENDP
+
+; Return EAX = random integer between EBX and (EAX - 1)
+BetterRandomRange PROC
+    push edx
+    sub eax, ebx        ; EAX = range = upper - lower
+    call RandomRange    ; returns random in [0, range-1]
+    add eax, ebx        ; shift to [lower, upper-1]
+    pop edx
+    ret
+BetterRandomRange ENDP
+
+END main
+
+7
+.data
+count DWORD 100
+charToShow BYTE '*'
+
+.code
+main PROC
+    call Randomize
+
+    mov ecx, count
+drawLoop:
+    call GetMaxXY      ; returns EAX = maxCol, EBX = maxRow
+
+    mov edx, eax       ; save maxCol
+    call RandomRange
+    mov dl, al         ; dl = random column
+
+    mov eax, ebx       ; maxRow
+    call RandomRange
+    mov dh, al         ; dh = random row
+
+    call Gotoxy
+    mov al, charToShow
+    call WriteChar
+
+    call Delay, 100    ; 100 milliseconds
+    loop drawLoop
+
+    call WaitMsg
+    exit
+main ENDP
+END main

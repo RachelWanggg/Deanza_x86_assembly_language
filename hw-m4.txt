@@ -1,0 +1,106 @@
+Name: Ruiqi Wang
+Course: Intro X86 Proc Assembly Language 
+Assignment: HW-M4
+
+Problem 1: 
+A = (A + B) − (C + D)
+
+; ExpressionCalculate.asm - A = (A + B) − (C + D).
+.386
+.model flat,stdcall
+.stack 4096
+ExitProcess PROTO,dwExitCode:DWORD
+
+.code
+main PROC
+   mov eax,10	;move 10 to the eax register
+   mov ebx,20	;move 20 to the ebx register
+   mov ecx,5	;move 5 to the ecx register
+   mov edx,3	;move 3 to the edx register
+
+   add eax, ebx ;add 20 to the eax register
+   add ecx, edx ;add 3 to the ecx register
+   sub eax, ecx ;sub 8 from the eax register
+
+   INVOKE ExitProcess,0
+main ENDP
+END main
+
+
+Problem 2:
+; DaysOfWeek.asm - defines symbolic constants for the days of the week
+.386
+.model flat,stdcall
+.stack 4096
+ExitProcess PROTO, dwExitCode:DWORD
+
+Sunday     = 0
+Monday     = 1
+Tuesday    = 2
+Wednesday  = 3
+Thursday   = 4
+Friday     = 5
+Saturday   = 6
+
+.data
+daysArray DWORD Sunday, Monday, Tuesday, Wednesday, Thursday, Friday, Saturday
+
+.code
+main PROC
+    INVOKE ExitProcess, 0
+main ENDP
+END main
+
+
+Problem 3:
+; DataTypes.asm - a definition of each data type listed in Table 3-2 in Section 3.4
+.386
+.model flat,stdcall
+.stack 4096
+ExitProcess PROTO, dwExitCode:DWORD
+
+.data
+    byteVar   BYTE    255           ; 8-bit unsigned integer
+    sbyteVar  SBYTE   -128          ; 8-bit signed integer
+    
+    wordVar   WORD    65535          ; 16-bit unsigned integer
+    swordVar  SWORD   -32768          ; 16-bit signed integer
+    
+    dwordVar  DWORD   0FFFFFFFFh      ; 32-bit unsigned
+    sdwordVar SDWORD  -2147483648     ; 32-bit signed
+    
+    fwordVar  FWORD   123456789ABCDh  ; 48-bit integer (Far pointer)
+    
+    qwordVar  QWORD   0FFFFFFFFFFFFFFFFh    ; 64-bit unsigned
+    
+    tbyteVar  TBYTE   0FFFFFFFFFFFFFFFFFFh  ; 80-bit integer. T stands for Ten-byte
+    
+    real4Var  REAL4   1.25           	    ; 32-bit (4-byte) IEEE short real
+    real8Var  REAL8   3.141592653589793     ; 64-bit (8-byte) IEEE long real
+    real10Var REAL10  0.0                   ;80-bit (10-byte) IEEE extended real
+
+.code
+main PROC
+    INVOKE ExitProcess, 0
+main ENDP
+END main
+
+Problem 4:
+; DaysOfWeek.asm - defines symbolic names for several string literals
+.386
+.model flat,stdcall
+.stack 4096
+ExitProcess PROTO, dwExitCode:DWORD
+
+Greeting   TEXTEQU <"Hello, World!">
+Prompt     TEXTEQU <"Enter your name: ">
+
+.data
+    msg1 BYTE Greeting
+    prompt1 BYTE Prompt
+
+.code
+main PROC
+    INVOKE ExitProcess, 0
+main ENDP
+END main

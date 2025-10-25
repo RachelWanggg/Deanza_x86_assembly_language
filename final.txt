@@ -1,0 +1,160 @@
+Name: Ruiqi Wang
+Final
+
+Problem 1:
+.data
+Valu1 QWORD 123456789ABCDEF1h
+Valu2 QWORD 0FEDCBA9876543211h
+Borrow DWORD 0
+Temp DWORD ?
+
+.code
+P1 PROC
+    mov eax, DWORD PTR Valu1        
+    mov ebx, DWORD PTR Valu2        
+    mov ecx, eax                    
+    sub eax, ebx                    
+    mov DWORD PTR Valu1, eax       
+
+    mov edx, 0                      
+    cmp eax, ecx                    
+    mov esi, eax
+    sub esi, ecx ;esi = eax - ecx
+    shr esi, 31                     
+    xor edx, edx
+    add edx, esi                    
+    mov DWORD PTR Borrow, edx      
+
+    mov eax, DWORD PTR Valu1 + 4   
+    mov ebx, DWORD PTR Valu2 + 4    
+    sub eax, ebx                   
+    sub eax, edx                    
+    mov DWORD PTR Valu1 + 4, eax    
+    ret
+P1 ENDP
+
+Problem 2:
+.data
+number DWORD 9
+result QWORD ?
+
+.code
+P2 PROC
+    mov eax, DWORD PTR number       
+    cmp eax, 0                      
+    jne not_zero
+    mov DWORD PTR result, 1
+    mov DWORD PTR result + 4, 0
+    ret
+
+not_zero:
+    mov ebx, eax            
+    mov eax, 1              
+    mov edx, 0              
+
+factor_loop:
+  
+    mov esi, edx            
+    mov edi, eax            
+
+    mov eax, edi
+    mul ebx                 
+    mov ecx, eax           
+    mov eax, esi            
+    mul ebx                 
+    add edx, eax            
+
+    mov DWORD PTR result, ecx      
+    mov DWORD PTR result + 4, edx  
+
+    mov eax, ecx
+    mov edx, edx                   
+    dec ebx
+    cmp ebx, 1
+    jg factor_loop
+    ret
+P2 ENDP
+
+
+Problem 3:
+.data
+a1 SDWORD 156
+b1 SDWORD 221
+result SDWORD ?
+
+.code
+    mov eax, a1         
+    mov ebx, b1         
+
+gcd_loop:
+    cmp ebx, 0
+    je  done_gcd        
+
+    mov ecx, ebx
+
+    mov edx, eax
+    sar edx, 31          
+
+    idiv ebx            
+    mov ebx, edx        
+
+    mov eax, ecx        
+
+    jmp gcd_loop
+
+done_gcd:
+    mov result, eax     
+
+
+Problem 4:
+.data
+key BYTE -4, 4, -1, 0, 3, -5, 2, -4, 2,-1,3
+encrypted BYTE "1Hv$4Pq&JzXu8T@w"
+size1 = $-encrypted
+decrypted BYTE  size1 DUP(?)
+
+.code
+    mov esi, 0              
+    mov edi, 0              
+
+decrypt_loop:
+    movzx eax, encrypted[esi]    
+    movsx ebx, key[edi]          
+
+    cmp ebx, 0
+    je no_rotate
+    cmp ebx, 0
+    jl rotate_left
+
+rotate_right:
+    mov cl, bl
+    ror al, cl
+    jmp store_and_continue
+
+rotate_left:
+    not bl             
+    mov cl, 8
+    sub cl, bl          
+    ror al, cl
+    jmp store_and_continue
+
+no_rotate:
+    ;Do nothing
+
+store_and_continue:
+    mov decrypted[esi], al
+
+    inc esi
+
+    mov ecx, SIZEOF key
+    mov eax, edi
+    inc eax
+    xor edx, edx
+    div ecx             
+    mov edi, edx        
+
+    cmp esi, size1
+    jl decrypt_loop
+
+
+

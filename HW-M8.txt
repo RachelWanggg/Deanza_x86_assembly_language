@@ -1,0 +1,286 @@
+Name: Ruiqi Wang
+Course: Intro x86
+HW-M8
+
+7.9.1
+Prob 1: a) 6A, b) EA, c) FD, d) A9
+
+Prob 3: mul result is 32-bit, lower 16 in AX and upper 16 in DX. 
+        DX = 0002h, AX = 2200h
+
+Prob 5: EAX:EBX = 12340h, EAX = 12340h, EDX = 0h
+
+Prob 8: (108h*2^64 + 33300020h)/100h = 108000000333000h, remainder = 20h
+        rax = 108000000333000h, rdx = 20h
+        the DIV will not cause a divide overflow
+
+Prob 9: Incorrect address loading of val1 val2. Incorrect sub order, should from lsb to msb. Incorrect loop, wrong direction. 
+
+7.10
+
+Prob 1:
+DECIMAL_OFFSET = 5
+.data
+	decimal_one BYTE "100123456789765"
+.code
+main PROC
+	mov edx,OFFSET decimal_one		
+	mov ecx,LENGTHOF decimal_one
+	mov ebx,OFFSET DECIMAL_OFFSET
+	call WriteScaled
+	exit
+main ENDP
+
+WriteScaled PROC
+
+push ecx
+sub ecx,ebx
+mov ebx,ecx
+pop ecx
+mov esi,0
+L1:
+	.IF esi==ebx
+		mov al,2Eh
+		call WriteChar
+	.ENDIF
+	mov al,[edx]
+	call WriteChar
+	add edx, TYPE BYTE
+	inc esi
+	loop L1
+	call Crlf
+ret
+WriteScaled ENDP
+END main
+
+Prob 2:
+
+.data
+op1  DWORD 0A2h, 0EFh,  04h, 0E7h, 0CFh,
+            9Fh, 0F0h, 0CBh,  57h,  8Ah
+op2  DWORD 0EAh, 0D2h,  01h,  8Eh,  65h, 
+            72h, 0F6h,  11h,  83h,  72h
+res1 DWORD LENGTHOF op1 DUP(0)
+
+op3  DWORD 0DDh, 0EFh, 0FFh, 0B2h, 0A2h,
+           0D5h, 0B2h,  33h,  60h,  90h,
+           0A3h,  84h, 0ECh, 0B3h,  5Bh
+op4  DWORD  69h,  83h,  51h,  86h,  18h,
+            83h,  31h,  12h,  7Ah, 0D9h,
+           0BFh, 0CBh,  51h, 0F4h,  0Bh
+res2 DWORD LENGTHOF op3 DUP(0)
+
+op5  DWORD  85h, 0DAh, 0D7h,  32h, 0AFh,
+            70h,  73h,  7Fh,  3Dh, 0BEh,
+           0A6h,  24h
+op6  DWORD  58h,  32h, 0FAh,  39h,  03h,
+            73h,  50h,  8Ah, 0D3h,  01h,
+            5Fh,  34h
+res3 DWORD LENGTHOF op5 DUP(0)
+
+.code
+main PROC
+     mov esi, OFFSET op1
+     mov edi, OFFSET op2
+     mov ebx, OFFSET res1
+     mov ecx, LENGTHOF op1
+     call Extended_Sub
+
+     mov esi, OFFSET res1
+     mov edi, SIZEOF res1
+     mov ecx, LENGTHOF res1
+     call Display_Sum
+     
+     call Crlf
+     call Crlf
+
+     mov esi, OFFSET op3
+     mov edi, OFFSET op4
+     mov ebx, OFFSET res2
+     mov ecx, LENGTHOF op3
+     call Extended_Sub
+
+     mov esi, OFFSET res2
+     mov edi, SIZEOF res2
+     mov ecx, LENGTHOF res2
+     call Display_Sum
+
+     call Crlf
+     call Crlf
+
+     mov esi, OFFSET op5
+     mov edi, OFFSET op6
+     mov ebx, OFFSET res3
+     mov ecx, LENGTHOF op5
+     call Extended_Sub
+
+     mov esi, OFFSET res3
+     mov edi, SIZEOF res3
+     mov ecx, LENGTHOF res3
+     call Display_Sum
+
+     call Crlf
+     call Crlf
+
+     call WaitMsg
+     
+     exit
+main ENDP
+
+Extended_Sub PROC
+     clc
+
+     L1:
+          mov eax, [esi]
+          sbb eax, [edi]
+          pushfd
+          mov [ebx], eax
+          add esi, 4
+          add edi, 4
+          add ebx, 4
+          popfd
+     loop L1
+
+     mov edx, 0
+     sbb edx, 0
+
+     ret
+Extended_Sub ENDP
+
+Display_Sum PROC     
+     add esi, edi
+     sub esi, TYPE DWORD
+     mov ebx, TYPE BYTE
+
+     mov eax, edx
+     call WriteHexB
+
+     L1:
+          mov eax, [esi]
+          call WriteHexB
+          sub esi, TYPE DWORD
+     loop L1
+
+     ret
+Display_Sum ENDP
+
+END main
+
+Prob 3: 
+.data
+bcd1 DWORD 46318764h
+bcd2 DWORD 1231231h
+bcd3 DWORD 543210h
+bcd4 DWORD 9876789h
+bcd5 DWORD 56280913h
+buf  BYTE 8 DUP(?), 0
+
+.code
+main PROC
+     mov edx, OFFSET buf
+     mov edi, SIZEOF buf
+
+     mov ebx, OFFSET bcd1
+     mov ecx, SIZEOF bcd1
+     call PackedToAsc
+
+     mov ebx, OFFSET bcd2
+     mov ecx, SIZEOF bcd2
+     call PackedToAsc
+
+     mov ebx, OFFSET bcd3
+     mov ecx, SIZEOF bcd3
+     call PackedToAsc
+
+     mov ebx, OFFSET bcd4
+     mov ecx, SIZEOF bcd4
+     call PackedToAsc
+
+     mov ebx, OFFSET bcd5
+     mov ecx, SIZEOF bcd5
+     call PackedToAsc
+     
+     call Crlf
+     call WaitMsg
+     
+     exit
+main ENDP
+
+PackedToAsc PROC USES edx
+     mov esi, 0
+     add edx, edi 
+
+     L1:
+          mov ah, 0
+          mov al, [ebx]
+          shl ax, 4
+          shr al, 4
+          or ax, 3030h
+          mov [edx - 1], al
+          mov [edx - 2], ah
+          add ebx, 1
+          sub edx, 2
+     loop L1
+
+     call WriteString
+     call Crlf
+
+     ret
+PackedToAsc ENDP
+
+END main
+
+Prob 4:
+.data
+key BYTE -2,4,1,0,-3,5,2,-4,-4,6
+keySize = $ - key
+plainText Byte "Handhika Yanuar Pratama",0
+
+.code
+main PROC
+	call Clrscr
+	mov edx,OFFSET plainText
+	call WriteString
+	call CrLf
+	call CrLf
+	mov esi,OFFSET plainText
+
+L1: mov ecx,keySize
+	mov edi, OFFSET key
+	call Encryption
+	jnz L1
+
+	mov edx,OFFSET plainText
+	call WriteString
+	call CrLf
+	call CrLf
+
+	exit
+main ENDP
+
+Encryption PROC
+L1: push ecx
+	cmp BYTE PTR[esi],0
+	je L4
+
+	mov cl,[edi]
+	cmp cl,0
+	jge L2
+	rol BYTE PTR[esi],cl
+	jmp L3
+
+L2: ror BYTE PTR[esi],cl
+
+L3: inc esi
+	inc edi
+	pop ecx
+	loop L1
+	 
+	or eax,1
+	jmp L5
+
+L4: pop ecx
+
+L5: ret
+Encryption ENDP
+END main

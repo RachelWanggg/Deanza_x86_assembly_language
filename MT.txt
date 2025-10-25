@@ -1,0 +1,74 @@
+Name: Ruiqi Wang
+MT-programming part
+
+P1
+.code
+mov DWORD PTR Value, eax
+mov DWORD PTR Value + 4, edx
+
+mov ecx, 4
+mov esi, 0
+mov edi, 7
+
+L1:
+    mov al, BYTE PTR Value[esi]
+    mov bl, BYTE PTR Value[edi]
+    mov BYTE PTR Value[esi], bl
+    mov BYTE PTR Value[edi], al
+    inc esi
+    dec edi
+    loop L1
+
+    mov eax, DWORD PTR Value
+    mov edx, DWORD PTR Value + 4
+
+
+P2
+.code
+
+    mov ecx, count                 
+    mov esi, OFFSET Number1         
+    xor eax, eax                   
+    xor edx, edx                   
+
+L1:
+    mov ebx, DWORD PTR [esi]        
+    add eax, ebx                  
+    mov ebx, DWORD PTR [esi+4]     
+    adc edx, ebx                   
+    add esi, 8                     
+    loop L1
+
+    mov DWORD PTR result, eax       
+    mov DWORD PTR result + 4, edx  
+
+
+
+P3
+.data
+Array1 DWORD 12h, 13h, 14h, 15h, 16h, 17h, 18h, 19h, 1Ah, 1Bh, 1Ch, 1Dh, 1Eh, 1Fh
+
+.code
+    mov ecx, 6          
+    xor esi, esi       
+    mov ebx, 3         
+    mov edx, 4          
+
+L1:
+    mov eax, Array1[esi*4]
+    add eax, 12h
+    mov Array1[esi*4], eax
+    add esi, ebx
+    mov ebx, edx        
+
+    loop L1
+
+
+
+
+
+P4
+A) edx = FFFFFFE0h
+B) edx = 000000F4h
+C) edx = FFFFFFEDh
+D) edx = FFFFFFEFh

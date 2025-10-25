@@ -1,0 +1,47 @@
+P1:
+.code
+mov ecx, type Var1
+mov esi, type Var1 -1
+mov edi,0
+L1:
+mov al, byte PTR Var1[esi]
+mov byte PTR Var2[edi], al
+dec esi
+inc edi
+Loop L1
+
+
+P2:
+.code
+; string is an array of characters
+mov esi, lengthof name1 - 2
+mov edi, 0
+mov ecx, lengthof name1-1
+L1:
+mov al, name1[esi]
+mov reverseName[edi], al
+dec esi
+inc edi
+Loop L1
+mov edx, offset reverseName
+Call WriteString
+
+P3:
+.code
+mov esi, 0
+mov ecx, lengthof array1/2
+L1:
+mov eax, array1[esi*type array1]
+inc esi
+xchg eax, array1[esi*type array1]
+dec esi
+mov array1[esi*type array1], eax
+add esi,2
+Loop L1
+mov esi, offset array1
+mov ebx, type array1
+mov ecx, lengthof array1
+call DumpMem
+
+
+

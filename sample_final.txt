@@ -1,0 +1,137 @@
+Sample Final 1
+
+Part 1
+1. True, 2. False 3. False, 4. false 5. True, 6. False 7. True 8. False 9. True 10.true 11. True 12. False 
+13. False 14. False 15. False 16 true 17. True 18.true 19 true 20. False
+
+Part 2
+1. A) 85h b) 34h c) BFh d) AEh 
+2. jump to l1, edx = 1
+3. Jump to l1, edx = 1
+4. Al = 10011010 = 9Ah, al = 01101010 = 6Ah, al = 10101001 = A9h, al = 00111010 =3Ah
+5. Eax = 12340h, edx = 0h
+6. a)Cf = 0, zf = 0, sf = 0 b) Cf = 0, zf = 0, sf = 0, c) cf = 1, zf = 0, sf = 1
+
+
+Sample Final 2
+
+Part 1
+1. True, 2. False 3.false, 4.false, 5. True 6. False, 7.true 8.true 9.true 10.false 
+11.false 12.true 13.false 14.true 15.true 16.true 17.true 18.false 19 true
+
+
+
+Part 2
+1.
+.data
+str1 BYTE "Good morrning", 0  ; null-terminated string
+
+.code
+main PROC
+    mov esi, OFFSET str1       ; ESI → start of string
+
+find_dup:
+    mov al, BYTE PTR [esi]     ; current char
+    cmp al, 0
+    je done                    ; end of string
+
+    cmp al, 'r'                ; look for double 'r'
+    jne next_char
+    cmp BYTE PTR [esi + 1], 'r'
+    jne next_char
+
+    ; found "rr", shift the string to left
+    mov edi, esi               ; start shifting from esi+1
+    inc edi
+
+shift_left:
+    mov al, BYTE PTR [edi]
+    mov BYTE PTR [edi - 1], al
+    inc edi
+    cmp al, 0
+    jne shift_left
+    jmp done
+
+next_char:
+    inc esi
+    jmp find_dup
+
+done:
+    ret
+main ENDP
+
+2.
+.data
+targetStr BYTE "ABCDE", 10 DUP(0)
+sourceStr BYTE "FGH", 0
+
+.code
+INVOKE Str_concat, ADDR targetStr, ADDR sourceStr
+
+Str_concat PROTO pTarget:PTR BYTE, pSource:PTR BYTE
+
+Str_concat PROC pTarget:PTR BYTE, pSource:PTR BYTE
+    ; Save registers
+    push esi
+    push edi
+
+    mov edi, pTarget     ; target string pointer
+    mov esi, pSource     ; source string pointer
+
+    ; Move EDI to end of target string (null terminator)
+find_end:
+    mov al, [edi]
+    cmp al, 0
+    je copy_source
+    inc edi
+    jmp find_end
+
+copy_source:
+    mov al, [esi]
+    mov [edi], al
+    inc esi
+    inc edi
+    cmp al, 0
+    jne copy_source
+
+    ; Restore registers
+    pop edi
+    pop esi
+    ret
+Str_concat ENDP
+
+3.
+FindLargest PROTO pArray:PTR DWORD, count:DWORD
+
+FindLargest PROC pArray:PTR DWORD, count:DWORD
+    push esi
+    push ecx
+
+    mov esi, pArray      ; ESI points to array
+    mov ecx, count       ; ECX = count
+    mov eax, [esi]       ; EAX = first element
+    add esi, 4           ; move to second element
+    dec ecx              ; already loaded first element
+
+compare_loop:
+    cmp ecx, 0
+    je done
+
+    mov edx, [esi]
+    cmp edx, eax
+    jbe skip
+    mov eax, edx         ; new max found
+
+skip:
+    add esi, 4
+    dec ecx
+    jmp compare_loop
+
+done:
+    pop ecx
+    pop esi
+    ret
+FindLargest ENDP
+
+4.jump to l1, edx = 1
+5.Al = 10011010 = 9Ah, al = 01101010 = 6Ah, al = 10101001 = A9h, al = 00111010 =3Ah

@@ -1,0 +1,154 @@
+Name: Ruiqi Wang
+Course Intro x86 Assmbly Lang
+HW-M5
+
+S-4.9.2 
+P13: (a) 1 (b) 4 (c) 4 (d) 2 (e) 4 (f) 8 (g) 5
+
+
+S-4.10 
+P1:
+.386
+.model flat, stdcall
+.stack 4096
+ExitProcess PROTO, dwExitCode:DWORD
+
+.data
+bigEndian     BYTE 12h,34h,56h,78h
+littleEndian  DWORD ?
+
+.code
+main PROC
+    movzx eax, byte ptr [bigEndian + 3]
+    shl   eax, 8
+    movzx ebx, byte ptr [bigEndian + 2]
+    or    eax, ebx
+    shl   eax, 8
+    movzx ebx, byte ptr [bigEndian + 1]
+    or    eax, ebx
+    shl   eax, 8
+    movzx ebx, byte ptr [bigEndian]
+    or    eax, ebx
+
+    mov   littleEndian, eax
+    invoke ExitProcess, 0
+main ENDP
+END main
+
+P2: 
+.386
+.model flat, stdcall
+.stack 4096
+ExitProcess PROTO, dwExitCode:DWORD
+
+.data
+array DWORD 1, 2, 3, 4, 5, 6
+
+.code
+main PROC
+    mov esi, OFFSET array
+    mov ecx, LENGTHOF array
+    shr ecx, 1                  ; number of pairs
+
+swap_loop:
+    mov eax, [esi]
+    mov ebx, [esi + 4]
+    mov [esi], ebx
+    mov [esi + 4], eax
+    add esi, 8                  ; next pair
+    loop swap_loop
+
+    invoke ExitProcess, 0
+main ENDP
+END main
+
+
+P3:
+.386
+.model flat, stdcall
+.stack 4096
+ExitProcess PROTO, dwExitCode:DWORD
+
+.data
+arr DWORD 0, 2, 5, 9, 10
+gapSum DWORD ?
+
+.code
+main PROC
+    mov esi, OFFSET arr
+    mov ecx, LENGTHOF arr
+    dec ecx                    ; stop at second-to-last element
+
+    xor eax, eax               ; sum in EAX
+
+gap_loop:
+    mov ebx, [esi + 4]
+    sub ebx, [esi]
+    add eax, ebx
+    add esi, 4
+    loop gap_loop
+
+    mov gapSum, eax
+    invoke ExitProcess, 0
+main ENDP
+END main
+
+P4:
+.386
+.model flat, stdcall
+.stack 4096
+ExitProcess PROTO, dwExitCode:DWORD
+
+.data
+srcWords  WORD 1000h, 2000h, 3000h
+dstDwords DWORD 3 DUP(?)
+
+.code
+main PROC
+    mov ecx, LENGTHOF srcWords
+    xor esi, esi
+    xor edi, edi
+
+copy_loop:
+    movzx eax, WORD PTR srcWords[esi*2]
+    mov dstDwords[edi*4], eax
+    inc esi
+    inc edi
+    loop copy_loop
+
+    invoke ExitProcess, 0
+main ENDP
+END main
+
+P5:
+.386
+.model flat, stdcall
+.stack 4096
+ExitProcess PROTO, dwExitCode:DWORD
+
+.data
+fib DWORD 7 DUP(0)
+
+.code
+main PROC
+    mov DWORD PTR fib[0], 1
+    mov DWORD PTR fib[4], 1
+
+    mov ecx, 5        ; remaining terms to compute
+    mov esi, 2        ; starting index
+
+fib_loop:
+    mov eax, fib[(esi - 1) * 4]
+    add eax, fib[(esi - 2) * 4]
+    mov fib[esi * 4], eax
+    inc esi
+    loop fib_loop
+
+    invoke ExitProcess, 0
+main ENDP
+END main
+
+       
+
+
+

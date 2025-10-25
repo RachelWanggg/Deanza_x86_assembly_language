@@ -1,0 +1,362 @@
+Name:Ruiqi Wang
+Course: Intro x86
+Hw-M9
+
+8.11
+
+Prob 1:
+.data
+myArray1 DWORD 100h, 120h, 110h, 220h, 150h, 201h
+myArray1_LEN DWORD ?
+
+ .code
+main PROC 
+
+	mov eax, 0
+	mov ebx, 0
+	mov ecx, 0
+	mov edx, 0
+					
+	mov myArray1_LEN, LENGTHOF myArray1				
+	INVOKE FindLargest, ADDR myArray1, myArray1_LEN	
+  push   myArray1_LEN
+  push   OFFSET myArray1
+  call   FindLargest
+         exit
+	push   +000000000h
+  call   ExitProcess
+  main ENDP
+  end main
+
+
+Prob 2 :
+.386
+.stack 4096
+ExitProcess proto, dwExitCode:dword
+
+printRows PROTO, square:BYTE, rowNum:DWORD
+oneSquare PROTO, square:BYTE
+checkOddEven PROTO, rowNum:DWORD
+setColor PROTO, textColor:DWORD, backgroundColor:DWORD
+
+.data
+rows DWORD 8
+columns DWORD 8
+
+.code
+main PROC
+	INVOKE printRows, ' ', 1
+	call Crlf
+main ENDP
+
+;-----------------------------------------------
+printRows PROC, square:BYTE, rowNum:DWORD
+;
+;
+; Receives: A char in square:BYTE (' ')
+;			A row # 1-8 in rowNum:DWORD
+;
+; Returns: Nothing
+;-----------------------------------------------
+	mov ecx, columns
+	INVOKE checkOddEven, rowNum
+	jnc evenRow
+oddRow:
+	INVOKE setColor, white, white
+	push ecx
+	INVOKE oneSquare, square
+	INVOKE setColor, black, black
+	INVOKE oneSquare, square
+	pop ecx
+	sub ecx, 2
+	cmp ecx, 0
+	jnz oddRow
+	jz Quit
+evenRow:
+	INVOKE setColor, black, black
+	push ecx
+	INVOKE oneSquare, square
+	INVOKE setColor, white, white
+	INVOKE oneSquare, square
+	pop ecx
+	sub ecx, 2
+	cmp ecx, 0
+	jnz evenRow
+Quit:
+	ret
+ printRows ENDP
+
+;-----------------------------------------------
+oneSquare PROC, square:BYTE
+;
+;
+; Receives: A char in square:BYTE (' ')
+;
+; Returns:  Prints char to console
+;-----------------------------------------------
+	mov ecx, 4
+	mov al, square
+L1:
+	
+	loop L1
+
+	ret
+oneSquare ENDP
+
+;-----------------------------------------------
+checkOddEven PROC, rowNum:DWORD
+;
+;
+; Receives: A row # 1-8 in rowNum:DWORD
+;
+; Returns:  Sets carry flag for odd
+;			Clears carry flag for even
+;-----------------------------------------------
+	mov eax, rowNum
+	test eax, 00000001b
+	jz evenNum
+	stc
+	ret
+evenNum:
+	clc
+	ret
+ checkOddEven ENDP
+
+;-----------------------------------------------
+setColor PROC, textColor:DWORD, backgroundColor:DWORD
+;
+;
+; Receives: A text color from Irvine32.inc's
+;			SetTextColor procedure in
+;			textColor:DWORD and backgroundColor:DWORD
+;
+; Returns: Nothing
+;-----------------------------------------------
+	mov eax, backgroundColor
+	shl eax, 4
+	add eax, textColor
+	ret
+setColor ENDP
+END main
+
+Prob 4:
+.data
+    array1 DWORD 1, 2, 3, 3, 3, 4, 5
+    array2 DWORD 1, 2, 3, 4, 5, 6, 7
+    array3 DWORD 3, 3, 3, 0, 1, 2, 3
+    array4 DWORD 1, 3, 3, 2, 3, 3, 3
+    array5 DWORD 3, 3, 2, 3, 3, 3, 3
+
+.code
+FindThrees PROC USES ebx ecx esi, pArray:PTR DWORD, arraySize:DWORD
+    mov esi, pArray      
+    mov ecx, arraySize   
+    cmp ecx, 2           
+    jl  return_zero      
+    sub ecx, 2           
+
+    L1:
+        mov eax, [esi]       
+        cmp eax, 3
+        jne L2               
+        
+        mov eax, [esi + TYPE DWORD] 
+        cmp eax, 3
+        jne L2               
+        
+        mov eax, [esi + 2 * TYPE DWORD] 
+        cmp eax, 3
+        je  return_one       
+
+    L2:
+        add esi, TYPE DWORD  
+        loop L1              
+
+return_zero:
+    mov eax, 0               
+    jmp finish_proc
+
+return_one:
+    mov eax, 1               
+
+finish_proc:
+    ret
+FindThrees ENDP
+
+main PROC
+    INVOKE FindThrees, ADDR array1, LENGTHOF array1
+    call WriteInt
+    call Crlf
+
+    INVOKE FindThrees, ADDR array2, LENGTHOF array2
+    call WriteInt
+    call Crlf
+
+    INVOKE FindThrees, ADDR array3, LENGTHOF array3
+    call WriteInt
+    call Crlf
+
+    INVOKE FindThrees, ADDR array4, LENGTHOF array4
+    call WriteInt
+    call Crlf
+
+    INVOKE FindThrees, ADDR array5, LENGTHOF array5
+    call WriteInt
+    call Crlf
+
+    exit
+main ENDP
+END main
+
+Prob 5:
+DifferentInputs PROTO, val1:DWORD, val2:DWORD, val3:DWORD
+
+.data
+msg1 BYTE "Result: ", 0
+result DWORD ?
+
+.code
+main PROC
+    INVOKE DifferentInputs, 1, 2, 3   
+    mov result, eax
+    call DisplayResult
+
+    INVOKE DifferentInputs, 1, 1, 2    
+    mov result, eax
+    call DisplayResult
+
+    INVOKE DifferentInputs, 4, 5, 4    
+    mov result, eax
+    call DisplayResult
+
+    INVOKE DifferentInputs, 6, 6, 6    
+    mov result, eax
+    call DisplayResult
+
+    INVOKE DifferentInputs, 7, 8, 9    
+    mov result, eax
+    call DisplayResult
+
+    exit
+main ENDP
+
+DifferentInputs PROC val1:DWORD, val2:DWORD, val3:DWORD
+    mov eax, val1
+    cmp eax, val2
+    je not_all_diff
+    cmp eax, val3
+    je not_all_diff
+    mov eax, val2
+    cmp eax, val3
+    je not_all_diff
+    mov eax, 1
+    ret
+not_all_diff:
+    mov eax, 0
+    ret
+DifferentInputs ENDP
+
+DisplayResult PROC
+    mov edx, OFFSET msg1
+    call WriteString
+    mov eax, result
+    call WriteDec
+    call Crlf
+    ret
+DisplayResult ENDP
+
+Prob 6:
+.data
+intArray DWORD 5, 9, 3, 1, 8, 6, 2, 4
+arrSize = ($ - intArray) / 4
+
+.code
+main PROC
+    mov ecx, arrSize
+    shr ecx, 1        
+    mov esi, OFFSET intArray
+
+swap_loop:
+    push ecx
+    push esi           
+    add esi, 4
+    push esi           
+    call Swap
+    add esi, 4         
+    pop ecx
+    loop swap_loop
+
+    mov ecx, arrSize
+    mov esi, OFFSET intArray
+print_loop:
+    mov eax, [esi]
+    call WriteDec
+    call Crlf
+    add esi, 4
+    loop print_loop
+
+    exit
+main ENDP
+
+Swap PROC
+    push ebp
+    mov ebp, esp
+    mov esi, [ebp+8]
+    mov edi, [ebp+12]
+    mov eax, [esi]
+    xchg eax, [edi]
+    mov [esi], eax
+    pop ebp
+    ret 8
+Swap ENDP
+
+Prob 7:
+GCD PROTO, a:DWORD, b:DWORD
+
+.code
+main PROC
+    ; Test cases
+    INVOKE GCD, 5, 20
+    call DisplayGCD
+    INVOKE GCD, 24, 18
+    call DisplayGCD
+    INVOKE GCD, 11, 7
+    call DisplayGCD
+    INVOKE GCD, 432, 226
+    call DisplayGCD
+    INVOKE GCD, 26, 13
+    call DisplayGCD
+
+    exit
+main ENDP
+
+GCD PROC a:DWORD, b:DWORD
+    push ebp
+    mov ebp, esp
+
+    mov eax, b
+    cmp eax, 0
+    jne recursive_case
+    mov eax, a
+    jmp end_gcd
+
+recursive_case:
+    mov eax, a
+    xor edx, edx
+    div b
+    mov eax, b
+    mov edx, edx     
+    push edx         
+    push eax         
+    call GCD
+    add esp, 8
+end_gcd:
+    pop ebp
+    ret
+GCD ENDP
+
+DisplayGCD PROC
+    call WriteDec
+    call Crlf
+    ret
+DisplayGCD ENDP
